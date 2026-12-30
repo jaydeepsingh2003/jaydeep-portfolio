@@ -7,6 +7,11 @@ These marks identify the technologies used in the portfolio. Trademarks and logo
 - [Devicon](https://github.com/devicons/devicon/tree/master) · MIT via `@iconify-json/devicon@1.2.96` · `express.svg`, `html.svg`, `css.svg`.
 - [Lucide](https://github.com/lucide-icons/lucide) · ISC via `@iconify-json/lucide@1.2.170` · `sql.svg`, `ssr.svg`, `rest.svg`, `llms.svg`, `rag.svg`, `oop.svg`, `mvc.svg`, `mern.svg`, `schema.svg`, `genai.svg`, `agents.svg`.
 
+## Certificate issuers
+
+- [NVIDIA](https://www.nvidia.com/en-us/) · The header wordmark from NVIDIA’s website is stored in `public/issuers/nvidia.svg`.
+- [Infosys](https://www.infosys.com/newsroom/journalist-resources/infosyslogo.html) · The [vector copy of the Infosys wordmark](https://commons.wikimedia.org/wiki/File:Infosys_logo.svg) is stored in `public/issuers/infosys.svg`.
+
 ## Devicon
 
 ```text

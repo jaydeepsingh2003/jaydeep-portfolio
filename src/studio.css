@@ -140,6 +140,26 @@ body:has(.view-cursor.visible) .work button{cursor:none}
 .digest .text-link {overflow-wrap:anywhere}
 .award-card {text-align:center;padding:30px 15px 18px;border:1px solid var(--rule);border-radius:16px;margin-bottom:24px;background:radial-gradient(ellipse at 50% 0,#96969630,transparent)}
 .award-card canvas{display:block;width:170px;margin:auto auto 20px}
+.honors {container-type:inline-size}
+.credential button,.credential>span {display:inline-flex;align-items:center;gap:12px}
+.credential button {padding-block:2px;min-height:48px}
+.issuer-logo {
+  width:96px;height:44px;object-fit:contain;padding:8px 10px;
+  background:white;border:1px solid #18171916;border-radius:10px;
+}
+.credential button:is(:hover,:focus-visible) .issuer-logo {border-color:currentColor}
+.credential-detail {padding:clamp(22px,5vw,36px);background:none}
+.credential-detail .issuer-logo {width:172px;height:80px;padding:14px 18px;margin:0 auto 24px}
+.credential-detail h3 {text-wrap:balance;line-height:1.15}
+.credential-detail strong {
+  display:block;border-top:1px solid var(--rule);padding-top:18px;
+  font-size:16px;letter-spacing:-.02em;font-weight:600;
+}
+@container (max-width:520px) {
+  .honors .credential {flex-direction:column;align-items:flex-start;gap:12px}
+  .honors .credential>span {font-size:14px}
+  .credential .issuer-logo {width:86px;height:40px}
+}
 @media(max-width:650px){
   .toolbox {gap:6px;margin-top:20px}
   .toolbox button{font-size:13px;padding-inline:10px;min-height:40px;gap:5px}

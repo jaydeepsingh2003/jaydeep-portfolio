@@ -125,22 +125,32 @@ export function initTools(openProject) {
   const achievements=all('.honors li').map(item=>{
     const title=item.querySelector('div').firstChild.textContent
     const issuer=item.querySelector('small').textContent
-    const status=item.querySelector('span').textContent
+    const action=item.querySelector('span')
+    const status=action.textContent
+    const logo=action.querySelector('.issuer-logo')
     const open=()=>{
       const card=el('div','','award-card')
-      const art=el('canvas')
-      const medal=$('[data-object=medal]')
-      art.width=medal.width
-      art.height=medal.height
-      art.getContext('2d').drawImage(medal,0,0)
-      card.append(art,el('h3',title),el('p',issuer))
+      if(logo){
+        card.classList.add('credential-detail')
+        card.append(logo.cloneNode(true),el('h3',title),el('p',issuer),
+          el('strong','Jaydeep Singh Galhotra'))
+      }else{
+        const art=el('canvas')
+        const medal=$('[data-object=medal]')
+        art.width=medal.width
+        art.height=medal.height
+        art.getContext('2d').drawImage(medal,0,0)
+        card.append(art,el('h3',title),el('p',issuer))
+      }
       display(status,card,resume())
-      if(!reduced.matches)gsap.from(card,{rotationY:-48,transformPerspective:900,duration:.65,ease:'power3.out'})
+      if(!logo && !reduced.matches)gsap.from(card,{rotationY:-48,transformPerspective:900,duration:.65,ease:'power3.out'})
     }
     const b=el('button',status+' ↗')
-    b.ariaLabel=b.textContent+' · '+title+' details'
+    b.ariaLabel=status+' details · '+title+' · '+issuer
+    b.setAttribute('aria-haspopup','dialog')
+    if(logo)b.prepend(logo)
     b.onclick=open
-    item.querySelector('span').replaceChildren(b)
+    action.replaceChildren(b)
     return title+' · '+issuer+' · '+status
   })
 
