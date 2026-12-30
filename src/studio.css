@@ -1,0 +1,175 @@
+html.lenis { scroll-behavior: auto; }
+html.lenis,html.lenis body {height:auto}
+:where(main,footer,section):focus {outline:none}
+:root.dark { --paper:#111113; --ink:#faf9f6; --rule:#ffffff30; --subtle:#c2bdc0; }
+.dark :is(#about,#experience,#skills,#recognition,.site-header.scrolled,dialog){--red:#ff656b}
+.dark .skill-row li, .dark .roles details:not([open]) summary .icon {color:var(--ink)}
+.dark :is(.roles details:not([open]) summary .icon,.skill-tabs button,.external,.site-header.scrolled .resume) {
+  border-color:#ffffff50; color:var(--ink); background:transparent; box-shadow:none;
+}
+.dark .keycap {box-shadow:inset 0 1px white,0 4px #afaeb2,0 7px #434348}
+.dark .site-header.open {background:var(--paper)}
+.dark .honors button, .dark .text-link {color:var(--red)}
+.dark .project-pagination button:hover {color:var(--paper)}
+.dark .intro-error {color:white}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s}
+.quick {
+  display:none; position:absolute; left:calc(var(--inset) + clamp(80px,6.5vw,112px));
+  width:40px; height:40px; place-items:center; border-radius:50%;
+}
+.quick:hover{background:var(--rule)}
+.show-search .quick {display:grid}
+@media(min-width:2012px){.quick{left:calc(50% - 750px)}}
+@media(max-width:820px){.quick{left:calc(var(--inset) + 62px)}}
+@media(max-width:370px){.quick{left:calc(var(--inset) + 50px);width:34px}}
+@media(prefers-reduced-motion:no-preference){
+  .brand svg { animation:signature .65s var(--ease) backwards; }
+  @keyframes signature{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  .copy-status:not(:empty) {animation:arrive .38s var(--ease)}
+}
+[data-render=webgl] {filter:drop-shadow(0 15px 10px #21182b21)}
+.toolbox,.skill-tabs,.rail-nav,.rail-foot,.skill-intro,.question,.choice,.flow {
+  display:flex; align-items:center;
+}
+.toolbox,.skill-tabs{flex-wrap:wrap;gap:10px;margin-top:28px}
+.toolbox button,.skill-tabs button,.preview-toggle,.repo-data{
+  display:inline-flex;justify-content:center;gap:8px;align-items:center;
+  font-size:clamp(14px,1.05vw,18px);font-weight:560;letter-spacing:-.02em;
+  border:1px solid var(--rule);border-radius:40px;padding:0 1.15em;min-height:44px;
+  transition:background .25s,color .25s;
+}
+.toolbox button:first-child,.skill-tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.toolbox [data-action=theme]{width:44px;padding:0}
+.toolbox [data-action=theme][aria-pressed=true] svg {fill:currentColor}
+.toolbox button:hover,.skill-tabs button:hover,.preview-toggle:hover,.repo-data:enabled:hover {background:#cf0619;color:white}
+.roles {position:relative;padding-left:clamp(22px,2.4vw,48px)}
+.roles::before,.roles::after {position:absolute;content:'';top:12px;bottom:0;left:4px;width:1px;background:var(--rule)}
+.roles::after{background:var(--red);transform:scaleY(var(--line,1));transform-origin:top}
+.roles summary::before {
+  content:'';position:absolute;top:5px;left:calc(-1 * clamp(22px,2.4vw,48px));width:9px;height:9px;
+  background:var(--paper); box-shadow:0 0 0 1px var(--subtle),0 0 0 5px var(--paper);border-radius:50%;z-index:1
+}
+.roles details[open] summary::before{background:var(--red);box-shadow:0 0 0 5px var(--paper),0 0 0 6px var(--red)}
+.skill-tabs {margin:0 0 24px;gap:8px}
+.skill-tabs button{min-height:39px}
+.skill-row li>button{display:flex;flex-direction:column;align-items:center;gap:inherit;font:inherit;letter-spacing:inherit}
+.skill-row li>button:hover{color:var(--red)}
+.honors button{padding-block:12px;font:inherit;letter-spacing:inherit}
+.honors button:hover{text-decoration:underline;text-underline-offset:4px}
+.rail-nav{display:none}
+.rail-foot{justify-content:space-between}
+#projects.rail {padding:0}
+#projects.rail::after {content:"";display:block;height:var(--travel)}
+main{overflow:clip}
+.rail .showcase {
+  position:sticky;top:calc(var(--header) - 18px);height:calc(100svh - var(--header) + 18px);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.rail .collection-head{margin-bottom:clamp(8px,2vh,32px)}
+.rail .collection-head h2{font-size:min(5.1vw,8vh)}
+.rail .work-grid{
+  display:flex;margin-block:clamp(14px,2.8vh,36px) 0;will-change:transform;
+}
+.rail .work{flex:0 0 calc(50% - 1.15vw)}
+.rail .cover{height:clamp(220px,42vh,34vw);width:100%;aspect-ratio:auto}
+.rail .work-label{margin-top:clamp(14px,2vh,28px)}
+.rail .work-label h3{font-size:clamp(24px,3.6vh,44px)}
+.rail .work-label p{font-size:clamp(16px,2vh,20px)}
+.rail .rail-foot{margin-top:clamp(18px,4vh,66px)}
+.rail .browse-all{margin:0;font-size:clamp(15px,1.9vh,19px);min-height:3em}
+.rail .rail-nav{display:flex;gap:18px}
+.rail-nav button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:50%}
+.rail-nav button:hover{background:#d20b1b}
+.rail-nav button:first-child svg{transform:rotate(90deg)}
+.rail-nav button:last-child svg{transform:rotate(-90deg)}
+.rail-progress{height:2px;width:clamp(100px,15vw,290px);background:var(--rule)}
+.rail-progress i{display:block;width:50%;height:100%;background:var(--red);transform:translateX(calc(var(--at,0)*100%))}
+.view-cursor{
+  position:fixed;pointer-events:none;z-index:9;left:-39px;top:-39px;display:grid;place-items:center;
+  width:78px;height:78px;border-radius:50%;background:#d20b1b;color:white;letter-spacing:-.035em;
+  font-weight:620;opacity:0;transition:opacity .16s var(--ease)
+}
+.view-cursor.visible{opacity:1}
+body:has(.view-cursor.visible) .work button{cursor:none}
+#project-detail {width:min(1320px,94vw);overflow:auto;max-height:92dvh;overscroll-behavior:contain}
+#project-detail .project-content{padding:clamp(28px,3.2vw,58px)}
+#project-detail .tools {margin-top:10px}
+.project-description h3,.utility-inner h4 {
+  font-size:14px;margin:24px 0 6px;color:var(--red);font-weight:650;letter-spacing:-.01em
+}
+.project-description p:not(:first-child){margin-top:0}
+.flow {list-style:none;padding:0;gap:.7em;margin:20px 0 0;align-items:stretch}
+.flow li {flex:1;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:560;letter-spacing:-.02em}
+.flow li+li::before {content:'→';font-size:20px;color:var(--red)}
+.preview-toggle,.repo-data{margin:18px 8px 0 0;font-size:14px;min-height:38px}
+.repo-data:disabled{border:0;cursor:default;padding-inline:0;text-align:left}
+.embed{margin-top:18px;font-size:13px;color:var(--subtle)}
+.embed iframe{margin-top:10px;width:100%;height:55vh;border:1px solid var(--rule);border-radius:12px;background:white}
+#project-detail .close{box-shadow:0 1px 6px #0002}
+@media(min-width:930px){
+  #project-detail[open]{display:grid;grid-template-columns:44% 56%;height:min(92dvh,900px)}
+  #project-detail form{grid-column:1/-1;grid-row:1;z-index:4}
+  .project-art{position:sticky;top:0;height:min(92dvh,900px);grid-column:1;grid-row:1}
+  .project-art .cover{height:100%;width:100%;aspect-ratio:auto}
+  .project-art .wordmark{font-size:9.25cqw}
+  .project-art .cinevexia .wordmark{font-size:7.9cqw}
+  #project-detail .project-content{grid-column:2;grid-row:1;padding-top:clamp(40px,4vw,70px)}
+  #project-name{padding-right:34px}
+}
+#utility {width:min(610px,93vw);max-height:min(86dvh,850px);overflow:auto}
+.utility-inner {padding:38px}
+.utility-inner h2{font-size:clamp(30px,3vw,44px);padding-right:36px;margin:0 0 24px}
+.utility-inner p {color:var(--subtle);line-height:1.55;margin:6px 0 18px}
+.utility-inner h3{font-size:24px;letter-spacing:-.04em}
+.utility-inner .hint{font-size:14px;margin-top:12px}
+.utility-inner input{
+  width:100%;font:inherit;color:inherit;background:none;border:1px solid var(--rule);
+  border-radius:12px;min-width:0;padding:14px 15px;margin-bottom:16px;outline-color:var(--red)
+}
+.choice {text-align:left;border-top:1px solid var(--rule);width:100%;justify-content:space-between;gap:12px;
+  padding:16px 0;font-weight:560;letter-spacing:-.018em}
+.choice:hover,.choice:focus-visible{color:var(--red)}
+.choice small{color:var(--subtle);white-space:nowrap;font-weight:470}
+.question {gap:10px}
+.question input{margin:0}
+.question button{background:#ce0718;color:white;padding:14px 18px;border-radius:12px}
+.skill-intro{gap:18px;margin-bottom:28px}
+.skill-intro p {margin:0}
+.skill-intro img{max-width:60%}
+.digest .external {float:right;font-size:14px}
+.digest .text-link {overflow-wrap:anywhere}
+.award-card {text-align:center;padding:30px 15px 18px;border:1px solid var(--rule);border-radius:16px;margin-bottom:24px;background:radial-gradient(ellipse at 50% 0,#96969630,transparent)}
+.award-card canvas{display:block;width:170px;margin:auto auto 20px}
+@media(max-width:650px){
+  .toolbox {gap:6px;margin-top:20px}
+  .toolbox button{font-size:13px;padding-inline:10px;min-height:40px;gap:5px}
+  .toolbox [data-action=theme]{width:40px}
+  .skill-tabs{gap:6px;margin-bottom:20px}
+  .skill-tabs button{font-size:13px;min-height:36px;padding-inline:11px}
+  .utility-inner,#project-detail .project-content{padding:24px 20px}
+  .flow{flex-direction:column;gap:4px}
+  .flow li:before{content:'→';color:var(--red);font-size:20px}
+  .digest .external {float:none;margin-bottom:18px}
+  .project-links{flex-wrap:wrap}
+  .project-description p:first-child{font-size:18px}
+  .honors li{font-size:17px}
+  .honors li>span{font-size:12px}
+}
+.dark .skill-tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.dark .skill-tabs button:hover,.dark .external:hover{background:#b90a19;color:white}
+.copy-email span,.copy-email.drawing>.icon{display:none}
+.copy-email.drawing,.copy-email.drawing:hover{background:transparent}
+.copy-email.drawing span{display:block;width:1.3em;height:1.3em}
+.cover .lens{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:0;transition:opacity .32s}
+.tracking .cover .lens{opacity:1}
+
+/* Skip the initial layout of distant sections on small screens. Once the
+   visitor navigates, ScrollTrigger measures the full document normally. */
+@media (max-width:1023px),(max-height:689px) {
+  html:not(.assembled):not(:has(:target)) :is(#projects,#experience,#skills,#recognition,#contact){
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto 720px;
+  }
+  html:not(.assembled):not(:has(:target)) #projects {contain-intrinsic-block-size:auto 1800px}
+  html:not(.assembled):not(:has(:target)) #skills {contain-intrinsic-block-size:auto 1950px}
+}
