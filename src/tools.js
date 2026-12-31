@@ -1,3 +1,4 @@
+import { initChat } from './chat.js'
 import { reduced, gsap } from './motion.js'
 
 const $=selector=>document.querySelector(selector)
@@ -63,7 +64,7 @@ export function initTools(openProject) {
     const stack=[...info.querySelectorAll('.tools li')].map(li=>li.textContent)
     const summary=info.querySelector('p').textContent
     const open=()=>{dialog.close();openProject(card.dataset.id)}
-    return {name,summary,stack,open,category:card.dataset.category,
+    return {name,summary,stack,open,detail:info.querySelector('p:last-of-type').textContent,category:card.dataset.category,
       text:[...info.querySelectorAll('p')].map(p=>p.textContent).join(' ')}
   })
   function recruiter(){
@@ -154,61 +155,11 @@ export function initTools(openProject) {
     return title+' · '+issuer+' · '+status
   })
 
-  // Search only curated content. Untrusted input and generated text stay text nodes.
-  const facts=[
-    ['Profile','about location based city who background developer engineer', 'Jaydeep Singh Galhotra is a software engineer in Gadag, India, working on Python backends and generative AI.'],
-    ['Contact','reach email contact hire hiring', $('.email').textContent],
-    ['Education','college studies degree cgpa university graduated education', $('.bio p:last-of-type').textContent],
-    ['Recognition','awards hackathon certificates achievements',achievements.join('. ')],
-    ['Skills','skills languages technologies tools stack',skills.map(b=>b.textContent).join(', ')],
-    ['Projects','work portfolio projects built examples',cards.length+' projects include '+cards.slice(0,4).map(c=>c.name).join(', ')+'.'],
-    ['Experience','experience internships current role jobs',roles.map(r=>r.title+' — '+r.role+' ('+r.date+')').join('. ')],
-    ...roles.map(r=>[r.title,r.title+' '+r.role,r.date+'. '+r.text]),
-    ...cards.map(c=>[c.name,c.name+' '+c.category+' projects '+c.stack.join(' '),c.text,c.open])
-  ]
+  const chat=initChat({cards,roles,achievements,skills:skills.map(b=>b.textContent.trim()),
+    education:$('.bio p:last-of-type').textContent,email:$('.email').textContent.trim()})
   function ask(){
-    const form=el('div','','question')
-    const input=el('input')
-    input.type='search'
-    input.placeholder='Ask about projects, skills or experience'
-    input.ariaLabel='Your question'
-    input.maxLength=280
-    const out=el('div','','answer')
-    out.setAttribute('aria-live','polite')
-    const note=el('p','Searches this portfolio on your device.','hint')
-    let turn=0
-    async function submit(){
-      const query=input.value.trim()
-      if(!query)return input.focus()
-      const token=++turn
-      const terms=query.toLowerCase().match(/[a-z0-9]+/g)?.filter(w=>w.length>1 && !'what which who how where does have did you your jaydeep his can the are and tell about with from work has for show me he is in do of to'.split(' ').includes(w))||[]
-      const matches=facts.map(([name,tags,text,open])=>{
-        const words=(name+' '+tags+' '+text).toLowerCase().split(/[^a-z0-9]+/)
-        const score=terms.reduce((n,w)=>n+(name.toLowerCase()===w && terms.length===1?8:tags.toLowerCase().split(/[^a-z0-9]+/).includes(w)?3:words.includes(w)?1:0),0)
-        return {name,text,score,open}
-      }).filter(f=>f.score).sort((a,b)=>b.score-a.score).slice(0,3)
-      if(!matches.length && /who|where|about|jaydeep/i.test(query))matches.push({name:facts[0][0],text:facts[0][2]})
-      out.replaceChildren()
-      if(!matches.length) return out.append(el('p','I couldn’t find that in the portfolio. Try a project name or email Jaydeep directly.'))
-      for(const match of matches){
-        out.append(el('h4',match.name),el('p',match.text))
-        if(match.open)out.append(button('Open case study ↗',match.open))
-      }
-      // The browser model is optional and never prompts for a model download.
-      let session
-      try{
-        if(await window.LanguageModel?.availability()!=='available') return
-        session=await window.LanguageModel.create()
-        const answer=await session.prompt('Answer briefly in third person using only the following portfolio facts. If missing, say so. '+matches.map(m=>m.name+' '+m.text).join('\n')+'\nQuestion: '+query)
-        if(token===turn && dialog.open && out.isConnected)out.prepend(el('h4','On-device AI summary'),el('p',answer))
-      }catch{}finally{session?.destroy()}
-    }
-    const send=el('button','Ask')
-    send.onclick=submit
-    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}}
-    form.append(input,send)
-    const suggestions=['Python projects','Experience','Education'].map(q=>button(q,()=>{input.value=q;submit()}))
-    display('Ask about my work',form,note,out,...suggestions)
+    dialog.close()
+    chat.open()
   }
 
   function search(){
@@ -251,7 +202,7 @@ export function initTools(openProject) {
   }
   for(const b of all('[data-action]'))b.onclick=({search,ask,recruiter,theme:changeTheme})[b.dataset.action]
   document.addEventListener('keydown',e=>{
-    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!$('#project-detail').open){
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!$('#project-detail').open&&!$('#chat').open){
       e.preventDefault()
       search()
     }

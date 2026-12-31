@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#d80b1b" />
   <meta name="description" content="Jaydeep Singh Galhotra, software engineer in Gadag, India. Explore my work in Python, Django, full-stack web development, and generative AI." />
   <title>Jaydeep Singh Galhotra — Software Engineer</title>
@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="/src/collections.css" />
   <link rel="stylesheet" href="/src/depth.css" />
   <link rel="stylesheet" href="/src/studio.css" />
+  <link rel="stylesheet" href="/src/chat.css" />
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
@@ -38,6 +39,7 @@
         <path d="M70 18H52V25H60C59 29 56.5 31 52 31 46.8 31 43 27 43 20S46.5 9 52 9C56 9 58 10.7 59 13H70C68.6 5 62 0 52.4 0 40.4 0 32 8.2 32 20S39.5 40 51 40C62.5 40 70 32 70 21Z"/>
       </g>
     </symbol>
+    <symbol id="chat-wave" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 10v4"/></symbol>
     <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5"/></symbol>
@@ -149,7 +151,7 @@
         <p>I studied computer science and engineering at Tontadarya College of Engineering in Gadag, earning an 8.9/10 CGPA. My early projects there included a venue booking system and a registration site for a 24-hour hackathon.</p>
         <div class="toolbox">
           <button data-action="recruiter">Recruiter view <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></button>
-          <button data-action="ask">Ask about my work</button>
+          <button data-action="ask" aria-haspopup="dialog" aria-controls="chat"><svg class="icon" aria-hidden="true"><use href="#chat-wave"/></svg>Ask about my work</button>
           <button data-action="theme" aria-label="Dark mode" aria-pressed="false" title="Switch theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5a9 9 0 1 0 10.5 10.5Z"/></svg></button>
         </div>
       </div>
@@ -274,6 +276,41 @@
       </div>
     </div>
   </footer>
+
+  <button class="chat-launch" data-action="ask" aria-label="Ask Jaydeep by voice or text" aria-haspopup="dialog" aria-controls="chat">
+    <svg class="icon" aria-hidden="true"><use href="#chat-wave"/></svg><span>Ask Jaydeep</span>
+  </button>
+  <dialog id="chat" aria-labelledby="chat-title" data-lenis-prevent>
+    <div class="chat-head">
+      <img src="/media/rest.webp" width="46" height="46" alt="" />
+      <div><h2 id="chat-title">Ask Jaydeep</h2><p>Portfolio assistant</p></div>
+      <button type="button" class="chat-clear" hidden>Clear</button>
+      <button type="button" class="close" aria-label="Close chat" autofocus><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+    </div>
+    <div class="chat-scroll">
+      <div class="chat-welcome">
+        <p>Hi! What would you like to know about my work?</p>
+        <div class="chat-prompts">
+          <button>Introduce yourself</button><button>Show me your AI projects</button>
+          <button>Where have you worked?</button><button>How can I reach you?</button>
+        </div>
+      </div>
+      <div role="log" aria-label="Conversation" aria-relevant="additions"></div>
+    </div>
+    <div class="chat-foot">
+      <div class="chat-status" role="status"></div>
+      <form class="chat-compose">
+        <button class="chat-mic" type="button" aria-label="Ask by voice" aria-pressed="false" title="Ask by voice">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg>
+        </button>
+        <input type="text" aria-label="Your question" placeholder="Ask a question…" maxlength="280" autocomplete="off" enterkeyhint="send" required />
+        <button class="chat-send" aria-label="Send question" title="Send question" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+        </button>
+      </form>
+      <p class="chat-tip">Type for text, or tap the mic for a spoken reply. Your browser may process speech online.</p>
+    </div>
+  </dialog>
 
   <dialog id="utility" aria-labelledby="utility-title" data-lenis-prevent>
     <form method="dialog"><button class="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button></form>

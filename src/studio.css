@@ -28,7 +28,7 @@ html.lenis,html.lenis body {height:auto}
   .copy-status:not(:empty) {animation:arrive .38s var(--ease)}
 }
 [data-render=webgl] {filter:drop-shadow(0 15px 10px #21182b21)}
-.toolbox,.skill-tabs,.rail-nav,.rail-foot,.skill-intro,.question,.choice,.flow {
+.toolbox,.skill-tabs,.rail-nav,.rail-foot,.skill-intro,.choice,.flow {
   display:flex; align-items:center;
 }
 .toolbox,.skill-tabs{flex-wrap:wrap;gap:10px;margin-top:28px}
@@ -130,9 +130,6 @@ body:has(.view-cursor.visible) .work button{cursor:none}
   padding:16px 0;font-weight:560;letter-spacing:-.018em}
 .choice:hover,.choice:focus-visible{color:var(--red)}
 .choice small{color:var(--subtle);white-space:nowrap;font-weight:470}
-.question {gap:10px}
-.question input{margin:0}
-.question button{background:#ce0718;color:white;padding:14px 18px;border-radius:12px}
 .skill-intro{gap:18px;margin-bottom:28px}
 .skill-intro p {margin:0}
 .skill-intro img{max-width:60%}

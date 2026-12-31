@@ -46,7 +46,7 @@ document.addEventListener('keydown',e=>{
 },{signal:signals.signal})
 document.addEventListener('click',e=>{
   if(ready || e.ctrlKey || e.metaKey || e.shiftKey)return
-  const target=e.target.closest('a[href^="#"],.block button,.quick')
+  const target=e.target.closest('a[href^="#"],.block button,.quick,.chat-launch')
   if(!target)return
   e.preventDefault()
   prepare().then(()=>target.click())
