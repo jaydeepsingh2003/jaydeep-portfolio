@@ -1,6 +1,6 @@
 import test from 'node:test'
-import { statSync } from 'node:fs'
-import { captions } from './src/captions.js'
+import { readFileSync, readdirSync } from 'node:fs'
+import { createReplyAudio } from './src/reply-audio.js'
 import assert from 'node:assert/strict'
 import { answerQuestion } from './src/answers.js'
 import { createSpeech } from './src/speech.js'
@@ -70,20 +70,24 @@ test('cancel and denial leave no pending question',()=>{
   assert.equal(createSpeech({},{}).canListen,false)
 })
 
-test('every prepared topic has timed captions and a video',()=>{
-  for(const [id,cues] of Object.entries(captions)){
-    assert.ok(statSync('public/replies/'+id+'.mp4').size>1000,id)
-    assert.equal(cues[0][0],0)
-    cues.forEach(([start,line],i)=>{
-      assert.ok(line && (!i || start>cues[i-1][0]),id)
-    })
+const clips=readdirSync('public/replies')
+test('the assistant is audio-only and the homepage keeps its intro',()=>{
+  const html=readFileSync('index.html','utf8')
+  const chat=html.split('<dialog id="chat"')[1].split('</dialog>')[0]
+  assert.doesNotMatch(chat,/<video|chat-portrait|Watch AI reply/)
+  assert.match(html,/<video[^>]*id="intro"/)
+  assert.ok(clips.includes('intro.m4a'))
+  for(const file of clips){
+    assert.match(file,/\.m4a$/)
+    const media=readFileSync('public/replies/'+file)
+    assert.ok(media.includes('soun') && !media.includes('vide'),file)
   }
 })
 
 test('voice replies use the right topic for every project and common question',()=>{
   for(const project of projects){
     assert.equal(answerQuestion('Tell me about '+project.name,data).clip,project.id,project.name)
-    assert.ok(Object.hasOwn(captions,project.id))
+    assert.ok(clips.includes(project.id+'.m4a'))
   }
   for(const [question,id] of Object.entries({
     'Who are you?':'intro','Hi Jaydeep':'intro','What are your skills?':'skills',
@@ -96,46 +100,22 @@ test('voice replies use the right topic for every project and common question',(
   }))assert.equal(answerQuestion(question,data).clip,id,question)
 })
 
-test('portrait switches sources, resets playback and ignores stale intro captions',async()=>{
-  const {createPortrait}=await import('./src/portrait.js')
-  const track={track:{}}
-  const intro={poster:'portrait.webp',src:'intro.mp4',querySelector:()=>({cloneNode:()=>track})}
-  const video={
-    paused:true,currentTime:0,duration:12,
-    append(node){assert.equal(node,track)},
-    addEventListener(){},
-    async play(){this.paused=false},
-    pause(){this.paused=true}
-  }
-  const caption={}
-  const stage={
-    style:{setProperty(){}},classList:{toggle(){}},
-    querySelector(selector){return {video,'.portrait-caption':caption}[selector]||{}}
-  }
-  const portrait=createPortrait({querySelector:()=>stage},intro,()=>{})
-  assert.equal(video.src,intro.src)
-  assert.equal(video.poster,intro.poster)
-  await portrait.play()
-  assert.equal(video.paused,false)
-  video.currentTime=1
-  track.track.activeCues=[{text:'Hi'}]
-  track.track.oncuechange()
-  assert.equal(caption.textContent,'Hi')
-  video.currentTime=4
-  portrait.pause()
-  assert.equal(video.currentTime,4)
-  portrait.show('skills')
-  assert.ok(video.paused)
-  assert.equal(video.src,'/replies/skills.mp4')
-  assert.equal(track.track.mode,'disabled')
-  assert.equal(video.currentTime,0)
-  assert.equal(caption.textContent,'')
-  video.currentTime=0.3
-  track.track.oncuechange()
-  assert.match(caption.textContent,/web apps/)
-  portrait.show('../../unknown')
-  assert.equal(video.src,'/replies/fallback.mp4')
-  portrait.show('intro')
-  assert.equal(video.src,intro.src)
-  assert.equal(track.track.mode,'hidden')
+test('audio replies stop on a second tap or a new answer',async()=>{
+  const tracks=[]
+  const player=createReplyAudio(assert.fail,null,src=>{
+    const audio={src,play(){this.playing=true},pause(){this.playing=false}}
+    tracks.push(audio)
+    return audio
+  })
+  const a={},b={}
+  await player.toggle('skills',a)
+  assert.equal(tracks[0].src,'/replies/skills.m4a')
+  assert.equal(a.textContent,'Stop')
+  await player.toggle('intro',b)
+  assert.equal(tracks[0].playing,false)
+  tracks[0].onended()
+  assert.equal(tracks[1].playing,true)
+  await player.toggle('intro',b)
+  assert.equal(tracks[1].playing,false)
+  assert.equal(b.textContent,'Listen')
 })

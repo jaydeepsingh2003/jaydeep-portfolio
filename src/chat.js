@@ -1,4 +1,4 @@
-import { createPortrait } from './portrait.js'
+import { createReplyAudio } from './reply-audio.js'
 import { answerQuestion } from './answers.js'
 import { createSpeech } from './speech.js'
 
@@ -40,10 +40,10 @@ export function initChat(data){
       button.remove()
     }finally{session?.destroy()}
   }
-  const portrait=createPortrait(dialog,intro,message=>{status.textContent=message})
+  const player=createReplyAudio(message=>{status.textContent=message},document.querySelector('#offline-clips')?.content)
   const speech=createSpeech({
     listening(active){
-      if(active)portrait.stop()
+      if(active)player.stop()
       dialog.classList.toggle('hearing',active)
       mic.ariaPressed=String(active)
       mic.ariaLabel=mic.title=active?'Cancel voice input':'Ask by voice'
@@ -53,14 +53,9 @@ export function initChat(data){
     transcript(words){field.placeholder=words},
     submit(text){if(dialog.open && !document.hidden)submit(text,true)}
   })
-  portrait.toggle.onclick=()=>{
-    speech.stop()
-    if(portrait.paused())portrait.play()
-    else portrait.pause()
-  }
   if(!speech.canListen){
     mic.hidden=true
-    find('.chat-hint').textContent='Tap a question for a video reply. Type for text.'
+    find('.chat-hint').textContent='Type a question or choose a prompt.'
     tip.textContent='AI replies use Jaydeep’s cloned voice. Mic input is unavailable in this browser.'
   }
   function addLinks(row,answer){
@@ -89,15 +84,10 @@ export function initChat(data){
     speech.stop()
     const answer=answerQuestion(text,data,previous)
     previous=answer.projects
-    portrait.show(answer.clip)
+    player.stop()
     const pair=element('div','','chat-turn')
     const question=element('p',text,'chat-question')
     const reply=element('div','','chat-reply')
-    if(answer.clip!=='intro'){
-      const author=element('div','','chat-author')
-      author.append(find('.chat-head img').cloneNode(),element('span','Jaydeep'))
-      reply.append(author)
-    }
     reply.append(element('p',answer.text))
     const actions=element('div','','chat-links')
     addLinks(actions,answer)
@@ -106,13 +96,13 @@ export function initChat(data){
       button.onclick=()=>summarize(button,answer)
       actions.append(button)
     }
-    const watch=element('button',answer.clip==='intro'?'Watch introduction':'Watch AI reply','chat-play')
-    watch.onclick=()=>{
+    const listen=element('button','Listen','chat-play')
+    listen.ariaPressed='false'
+    listen.onclick=()=>{
       speech.stop()
-      portrait.show(answer.clip)
-      portrait.play()
+      player.toggle(answer.clip,listen)
     }
-    actions.prepend(watch)
+    actions.prepend(listen)
     reply.append(actions)
     pair.append(question,reply)
     welcome.hidden=true
@@ -125,7 +115,7 @@ export function initChat(data){
     }
     feed.scrollTop=feed.scrollHeight
     if(pair.offsetHeight>feed.clientHeight)feed.scrollTop=pair.offsetTop
-    if(spoken)portrait.play()
+    if(spoken)player.toggle(answer.clip,listen)
   }
 
   find('form').onsubmit=e=>{
@@ -144,7 +134,7 @@ export function initChat(data){
   }
   clear.onclick=()=>{
     speech.stop()
-    portrait.show('intro')
+    player.stop()
     previous=undefined
     log.replaceChildren()
     welcome.hidden=false
@@ -156,7 +146,7 @@ export function initChat(data){
   find('.close').onclick=()=>dialog.close()
   function stopAll(){
     speech.stop()
-    portrait.stop()
+    player.stop()
   }
   dialog.onclose=stopAll
   dialog.onclick=e=>{

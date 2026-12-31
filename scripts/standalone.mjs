@@ -16,7 +16,7 @@ const js = chunks[0].code.replaceAll(/<\/script/gi,'<\\/script')
 const read = path => readFileSync('dist' + path, 'utf8')
 const mime = {
   '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml',
-  '.mp4': 'video/mp4', '.vtt': 'text/vtt', '.pdf': 'application/pdf', '.woff2': 'font/woff2'
+  '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.vtt': 'text/vtt', '.pdf': 'application/pdf', '.woff2': 'font/woff2'
 }
 function embed(path) {
   const type = mime[extname(path)]
@@ -25,8 +25,8 @@ function embed(path) {
 }
 
 const notices = [read('/DM-Sans-License.txt'), read('/ICON-CREDITS.md'), read('/LIBRARIES.txt')].join('\n')
-const clips=readdirSync('dist/replies').filter(name=>name.endsWith('.mp4'))
-  .map(name=>'<video data-clip="'+name.slice(0,-4)+'" src="/replies/'+name+'"></video>').join('')
+const clips=readdirSync('dist/replies').filter(name=>name.endsWith('.m4a'))
+  .map(name=>'<audio data-clip="'+name.slice(0,-4)+'" src="/replies/'+name+'"></audio>').join('')
 const html = read('/index.html')
   .replace('</body>', '<template id="offline-clips">'+clips+'</template></body>')
   // The poster and the fallback download can reuse their existing data URLs.
@@ -42,6 +42,6 @@ const html = read('/index.html')
   })
   .replace(/(src|href|poster)="(\/[^"]+)"/g, (_, attr, path) => attr + '="' + embed(path) + '"')
 
-assert(!/<(?:img|video|track|script)\b[^>]*\bsrc="(?!data:)/.test(html), 'Found an unembedded asset')
+assert(!/<(?:img|video|audio|track|script)\b[^>]*\bsrc="(?!data:)/.test(html), 'Found an unembedded asset')
 assert(html.includes('<style>') && html.includes('<script type="module">'), 'Build tags changed')
 writeFileSync('Jaydeep-Portfolio.html', html)
