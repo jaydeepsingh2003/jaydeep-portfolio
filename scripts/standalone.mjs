@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { extname } from 'node:path'
 import assert from 'node:assert/strict'
 import { build } from 'vite'
@@ -25,7 +25,10 @@ function embed(path) {
 }
 
 const notices = [read('/DM-Sans-License.txt'), read('/ICON-CREDITS.md'), read('/LIBRARIES.txt')].join('\n')
+const clips=readdirSync('dist/replies').filter(name=>name.endsWith('.mp4'))
+  .map(name=>'<video data-clip="'+name.slice(0,-4)+'" src="/replies/'+name+'"></video>').join('')
 const html = read('/index.html')
+  .replace('</body>', '<template id="offline-clips">'+clips+'</template></body>')
   // The poster and the fallback download can reuse their existing data URLs.
   .replace(/<link rel="preload"[^>]*>/g, '')
   .replace('hidden href="/media/intro.mp4" download', 'hidden download="Jaydeep-intro.mp4"')

@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { statSync } from 'node:fs'
+import { captions } from './src/captions.js'
 import assert from 'node:assert/strict'
 import { answerQuestion } from './src/answers.js'
 import { createSpeech } from './src/speech.js'
@@ -11,7 +13,7 @@ const data={
 }
 test('portfolio questions, speech spellings and follow-ups',()=>{
   const ask=(q,prev)=>answerQuestion(q,data,prev)
-  assert.ok(ask('Introduce yourself').recording)
+  assert.equal(ask('Introduce yourself').clip,'intro')
   assert.match(ask('Where have you worked?').text,/Kodnest/)
   assert.equal(ask('How can I reach you?').action,'email')
   assert.match(ask('What certificates do you have?').text,/Infosys/)
@@ -34,18 +36,9 @@ function setup(){
       stop(){this.onend()}
       abort(){this.onerror({error:'aborted'});this.onend()}
     },
-    SpeechSynthesisUtterance:class {constructor(text){this.text=text}},
-    speechSynthesis:{
-      getVoices:()=>[],speak(line){state.line=line},cancel(){state.line.onerror()}
-    },
-    Audio:class {
-      constructor(src){this.src=src}
-      play(){state.clip=this;return Promise.resolve()}
-      pause(){state.paused=true}
-    }
   }
   state.speech=createSpeech({
-    intro:{src:'intro.mp4'},status:text=>state.messages.push(text),
+    status:text=>state.messages.push(text),
     listening:value=>{state.active=value},transcript:text=>{state.transcript=text},
     submit:q=>state.questions.push(q)
   },host)
@@ -76,32 +69,73 @@ test('cancel and denial leave no pending question',()=>{
   assert.deepEqual(s.questions,[])
   assert.equal(createSpeech({},{}).canListen,false)
 })
-test('starting the mic stops playback, and intro uses the existing recording',()=>{
-  const s=setup()
-  const btn={textContent:'Listen'}
-  s.speech.play({text:'My skills'},btn)
-  assert.equal(s.line.text,'My skills')
-  assert.equal(btn.textContent,'Stop')
-  s.speech.listen()
-  assert.equal(btn.textContent,'Listen')
-  s.speech.play({recording:true},btn)
-  assert.equal(s.active,false)
-  assert.equal(s.clip.src,'intro.mp4')
-  s.speech.stop()
-  assert.ok(s.paused)
-  assert.equal(btn.textContent,'Listen')
+
+test('every prepared topic has timed captions and a video',()=>{
+  for(const [id,cues] of Object.entries(captions)){
+    assert.ok(statSync('public/replies/'+id+'.mp4').size>1000,id)
+    assert.equal(cues[0][0],0)
+    cues.forEach(([start,line],i)=>{
+      assert.ok(line && (!i || start>cues[i-1][0]),id)
+    })
+  }
 })
 
-test('long replies advance one sentence at a time and stop on cancellation',()=>{
-  const s=setup()
-  const btn={textContent:'Listen'}
-  s.speech.play({text:'First sentence. Second sentence. Third sentence.'},btn)
-  assert.equal(s.line.text,'First sentence.')
-  s.line.onstart()
-  s.line.onend()
-  assert.equal(s.line.text,'Second sentence.')
-  s.speech.play({},btn)
-  s.line.onend()
-  assert.equal(s.line.text,'Second sentence.')
-  assert.equal(btn.textContent,'Listen')
+test('voice replies use the right topic for every project and common question',()=>{
+  for(const project of projects){
+    assert.equal(answerQuestion('Tell me about '+project.name,data).clip,project.id,project.name)
+    assert.ok(Object.hasOwn(captions,project.id))
+  }
+  for(const [question,id] of Object.entries({
+    'Who are you?':'intro','Hi Jaydeep':'intro','What are your skills?':'skills',
+    'Where have you worked?':'experience','Show me your AI projects':'ai',
+    'How can I reach you?':'contact','What is your CGPA?':'education',
+    'Tell me about internships':'experience','What is your current role?':'current',
+    'What awards have you won?':'awards','What are your certifications?':'certificates',
+    'Tell me about Samsung':'samsung','How about the weather?':'fallback',
+    'Show me your projects':'projects','What did you do at Infotact?':'infotact'
+  }))assert.equal(answerQuestion(question,data).clip,id,question)
+})
+
+test('portrait switches sources, resets playback and ignores stale intro captions',async()=>{
+  const {createPortrait}=await import('./src/portrait.js')
+  const track={track:{}}
+  const intro={poster:'portrait.webp',src:'intro.mp4',querySelector:()=>({cloneNode:()=>track})}
+  const video={
+    paused:true,currentTime:0,duration:12,
+    append(node){assert.equal(node,track)},
+    addEventListener(){},
+    async play(){this.paused=false},
+    pause(){this.paused=true}
+  }
+  const caption={}
+  const stage={
+    style:{setProperty(){}},classList:{toggle(){}},
+    querySelector(selector){return {video,'.portrait-caption':caption}[selector]||{}}
+  }
+  const portrait=createPortrait({querySelector:()=>stage},intro,()=>{})
+  assert.equal(video.src,intro.src)
+  assert.equal(video.poster,intro.poster)
+  await portrait.play()
+  assert.equal(video.paused,false)
+  video.currentTime=1
+  track.track.activeCues=[{text:'Hi'}]
+  track.track.oncuechange()
+  assert.equal(caption.textContent,'Hi')
+  video.currentTime=4
+  portrait.pause()
+  assert.equal(video.currentTime,4)
+  portrait.show('skills')
+  assert.ok(video.paused)
+  assert.equal(video.src,'/replies/skills.mp4')
+  assert.equal(track.track.mode,'disabled')
+  assert.equal(video.currentTime,0)
+  assert.equal(caption.textContent,'')
+  video.currentTime=0.3
+  track.track.oncuechange()
+  assert.match(caption.textContent,/web apps/)
+  portrait.show('../../unknown')
+  assert.equal(video.src,'/replies/fallback.mp4')
+  portrait.show('intro')
+  assert.equal(video.src,intro.src)
+  assert.equal(track.track.mode,'hidden')
 })

@@ -64,7 +64,7 @@ export function initTools(openProject) {
     const stack=[...info.querySelectorAll('.tools li')].map(li=>li.textContent)
     const summary=info.querySelector('p').textContent
     const open=()=>{dialog.close();openProject(card.dataset.id)}
-    return {name,summary,stack,open,detail:info.querySelector('p:last-of-type').textContent,category:card.dataset.category,
+    return {id:card.dataset.id,name,summary,stack,open,detail:info.querySelector('p:last-of-type').textContent,category:card.dataset.category,
       text:[...info.querySelectorAll('p')].map(p=>p.textContent).join(' ')}
   })
   function recruiter(){

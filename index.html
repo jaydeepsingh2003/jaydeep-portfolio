@@ -287,9 +287,16 @@
       <button type="button" class="chat-clear" hidden>Clear</button>
       <button type="button" class="close" aria-label="Close chat" autofocus><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
     </div>
+    <div class="chat-portrait">
+      <video playsinline preload="none" aria-label="Jaydeep’s recorded introduction"></video>
+      <span class="portrait-badge">Recorded intro</span>
+      <span class="portrait-caption" aria-hidden="true"></span>
+      <button type="button" aria-label="Play introduction"></button>
+    </div>
     <div class="chat-scroll">
       <div class="chat-welcome">
-        <p>Hi! What would you like to know about my work?</p>
+        <p>What would you like to ask me?</p>
+        <div class="chat-hint">Tap a question or use the mic for a video reply. Type for text.</div>
         <div class="chat-prompts">
           <button>Introduce yourself</button><button>Show me your AI projects</button>
           <button>Where have you worked?</button><button>How can I reach you?</button>
@@ -308,7 +315,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
         </button>
       </form>
-      <p class="chat-tip">Type for text, or tap the mic for a spoken reply. Your browser may process speech online.</p>
+      <p class="chat-tip">AI replies use Jaydeep’s cloned voice. Your browser may process mic input online.</p>
     </div>
   </dialog>
 
